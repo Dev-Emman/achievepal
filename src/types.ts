@@ -48,3 +48,18 @@ export type Profile = {
   weeklyGoalMinutes: number // 0 means no goal
   defaultTarget: number // percentage, 0 to 100
 }
+export type EventKind = 'lecture' | 'study' | 'meeting' | 'personal'
+
+export type CalendarEvent = {
+  id: string
+  moduleId: string | null
+  seriesId: string | null
+  title: string
+  kind: EventKind
+  date: string // YYYY-MM-DD
+  startTime: string | null // HH:MM, or null for all day
+  endTime: string | null // HH:MM
+  location: string // empty when not set
+}
+
+export type NewCalendarEvent = Omit<CalendarEvent, 'id' | 'seriesId'>
