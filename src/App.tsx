@@ -12,6 +12,7 @@ import Modules from './pages/Modules'
 import Grades from './pages/Grades'
 import Focus from './pages/Focus'
 import Settings from './pages/Settings'
+import Calendar from './pages/Calendar'
 
 function App() {
   return (
@@ -27,7 +28,7 @@ function App() {
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/modules" element={<Modules />} />
                   <Route path="/assignments" element={<Assignments />} />
-                  <Route path="/calendar" element={<PlaceholderPage title="Calendar" />} />
+                  <Route path="/calendar" element={<Calendar />} />
                   <Route path="/grades" element={<Grades />} />
                   <Route path="/focus" element={<Focus />} />
                   <Route path="/settings" element={<Settings />} />

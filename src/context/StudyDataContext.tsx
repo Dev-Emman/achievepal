@@ -90,8 +90,6 @@ export function StudyDataProvider() {
           setSessions(loadedSessions)
           setProfile(loadedProfile)
           setEvents(loadedEvents)
-          // TEMPORARY: delete this line after the check
-          console.log('Events loaded:', loadedEvents.length)
         }
       )
       .catch((e: Error) => {
