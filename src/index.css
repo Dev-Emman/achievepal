@@ -1558,3 +1558,15 @@ input[readonly] {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+.dash-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .dash-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

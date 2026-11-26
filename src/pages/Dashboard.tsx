@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, ClipboardList, Target } from 'lucide-react'
 import GoalCard from '../components/GoalCard'
 import StatCard from '../components/StatCard'
+import TodaySchedule from '../components/TodaySchedule'
 import UpcomingList from '../components/UpcomingList'
 import { useAuth } from '../context/AuthContext'
 import { useStudyData } from '../context/StudyDataContext'
@@ -76,7 +77,10 @@ function Dashboard() {
 
       <GoalCard />
 
-      <UpcomingList assignments={assignments} onToggle={toggleAssignment} />
+      <div className="dash-row">
+        <TodaySchedule />
+        <UpcomingList assignments={assignments} onToggle={toggleAssignment} />
+      </div>
 
       <section className="banner">
         <img src={heroPanel} alt="" className="banner-img" loading="lazy" />
