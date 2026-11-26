@@ -1543,3 +1543,18 @@ input[readonly] {
   text-decoration: line-through;
   color: var(--color-text-muted);
 }
+.event-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.event-fields .field-wide {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
