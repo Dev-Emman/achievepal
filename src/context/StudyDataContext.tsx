@@ -5,13 +5,17 @@ import * as api from '../lib/api'
 import * as assessmentsApi from '../lib/assessmentsApi'
 import * as sessionsApi from '../lib/studySessionsApi'
 import * as profileApi from '../lib/profileApi'
+import * as eventsApi from '../lib/eventsApi'
 import { DEFAULT_PROFILE } from '../lib/profile'
+import { weeklyRepeatDates } from '../lib/calendar'
 import type {
   Assessment,
   Assignment,
+  CalendarEvent,
   Module,
   NewAssessment,
   NewAssignment,
+  NewCalendarEvent,
   NewModule,
   NewStudySession,
   Profile,
@@ -24,6 +28,7 @@ type StudyData = {
   assignments: Assignment[]
   assessments: Assessment[]
   sessions: StudySession[]
+  events: CalendarEvent[]
   profile: Profile
   addModule: (data: NewModule) => Promise<void>
   deleteModule: (id: string) => Promise<void>
@@ -36,6 +41,9 @@ type StudyData = {
   deleteAssessment: (id: string) => Promise<void>
   addSession: (data: NewStudySession) => Promise<void>
   deleteSession: (id: string) => Promise<void>
+  addEvents: (data: NewCalendarEvent, weeks: number) => Promise<void>
+  deleteEvent: (id: string) => Promise<void>
+  deleteEventSeries: (seriesId: string) => Promise<void>
   saveProfile: (data: Profile) => Promise<void>
 }
 
@@ -49,6 +57,7 @@ export function StudyDataProvider() {
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [assessments, setAssessments] = useState<Assessment[]>([])
   const [sessions, setSessions] = useState<StudySession[]>([])
+  const [events, setEvents] = useState<CalendarEvent[]>([])
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -63,6 +72,7 @@ export function StudyDataProvider() {
       assessmentsApi.fetchAssessments(),
       sessionsApi.fetchSessions(),
       profileApi.fetchProfile(),
+      eventsApi.fetchEvents(),
     ])
       .then(
         ([
@@ -71,6 +81,7 @@ export function StudyDataProvider() {
           loadedAssessments,
           loadedSessions,
           loadedProfile,
+          loadedEvents,
         ]) => {
           if (cancelled) return
           setModules(loadedModules)
@@ -78,6 +89,9 @@ export function StudyDataProvider() {
           setAssessments(loadedAssessments)
           setSessions(loadedSessions)
           setProfile(loadedProfile)
+          setEvents(loadedEvents)
+          // TEMPORARY: delete this line after the check
+          console.log('Events loaded:', loadedEvents.length)
         }
       )
       .catch((e: Error) => {
@@ -121,6 +135,14 @@ export function StudyDataProvider() {
     setSessions((prev) => [created, ...prev])
   }
 
+  // One event, or one per week when weeks is more than 1
+  async function addEvents(data: NewCalendarEvent, weeks: number) {
+    const dates = weeklyRepeatDates(data.date, weeks)
+    const seriesId = dates.length > 1 ? crypto.randomUUID() : null
+    const created = await eventsApi.insertEvents(data, dates, seriesId)
+    setEvents((prev) => [...prev, ...created])
+  }
+
   async function saveProfile(data: Profile) {
     const saved = await profileApi.saveProfileRow(data)
     setProfile(saved)
@@ -133,9 +155,12 @@ export function StudyDataProvider() {
       setModules((prev) => prev.filter((m) => m.id !== id))
       setAssignments((prev) => prev.filter((a) => a.moduleId !== id))
       setAssessments((prev) => prev.filter((a) => a.moduleId !== id))
-      // Study sessions are kept; they just lose their module label
+      // Study sessions and events are kept; they just lose their module label
       setSessions((prev) =>
         prev.map((s) => (s.moduleId === id ? { ...s, moduleId: null } : s))
+      )
+      setEvents((prev) =>
+        prev.map((e) => (e.moduleId === id ? { ...e, moduleId: null } : e))
       )
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
@@ -189,6 +214,24 @@ export function StudyDataProvider() {
     }
   }
 
+  async function deleteEvent(id: string) {
+    try {
+      await eventsApi.deleteEventById(id)
+      setEvents((prev) => prev.filter((e) => e.id !== id))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.')
+    }
+  }
+
+  async function deleteEventSeries(seriesId: string) {
+    try {
+      await eventsApi.deleteSeriesById(seriesId)
+      setEvents((prev) => prev.filter((e) => e.seriesId !== seriesId))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.')
+    }
+  }
+
   if (loading) {
     return <p className="empty">Loading your data...</p>
   }
@@ -200,6 +243,7 @@ export function StudyDataProvider() {
         assignments,
         assessments,
         sessions,
+        events,
         profile,
         addModule,
         deleteModule,
@@ -212,6 +256,9 @@ export function StudyDataProvider() {
         deleteAssessment,
         addSession,
         deleteSession,
+        addEvents,
+        deleteEvent,
+        deleteEventSeries,
         saveProfile,
       }}
     >
